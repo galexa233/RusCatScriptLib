@@ -116,30 +116,59 @@ function Lib.makeWindow(parent, size, pos, title, subtitle)
     return win, top
 end
 
+-- Прокручиваемый фрейм вкладок слева
 function Lib.makeTabsFrame(parent, pos, size)
-    local f = Instance.new("Frame")
+    local f = Instance.new("ScrollingFrame")
     f.Name = "TabsFrame"
     f.Size = size or UDim2.new(0, 84, 1, -46)
     f.Position = pos or UDim2.new(0, 4, 0, 32)
     f.BackgroundColor3 = Color3.fromRGB(20, 22, 30)
     f.BorderSizePixel = 0
     f.ClipsDescendants = true
+    f.ScrollBarThickness = 3
+    f.ScrollBarImageColor3 = Color3.fromRGB(70, 75, 95)
+    f.AutomaticCanvasSize = Enum.AutomaticSize.Y
+    f.CanvasSize = UDim2.new(0, 0, 0, 0)
     Lib.corner(f, 6)
     f.Parent = parent
 
     local l = Instance.new("UIListLayout")
     l.Padding = UDim.new(0, 2)
+    l.SortOrder = Enum.SortOrder.LayoutOrder
     l.Parent = f
+
+    local pad = Instance.new("UIPadding")
+    pad.PaddingTop = UDim.new(0, 2)
+    pad.PaddingBottom = UDim.new(0, 2)
+    pad.PaddingLeft = UDim.new(0, 2)
+    pad.PaddingRight = UDim.new(0, 2)
+    pad.Parent = f
+
     return f
 end
 
+-- Прокручиваемый фрейм кнопок справа
 function Lib.makeContentFrame(parent, pos, size)
-    local f = Instance.new("Frame")
+    local f = Instance.new("ScrollingFrame")
     f.Name = "ContentFrame"
     f.Size = size or UDim2.new(1, -94, 1, -46)
     f.Position = pos or UDim2.new(0, 92, 0, 32)
     f.BackgroundTransparency = 1
+    f.BorderSizePixel = 0
+    f.ClipsDescendants = true
+    f.ScrollBarThickness = 3
+    f.ScrollBarImageColor3 = Color3.fromRGB(70, 75, 95)
+    f.AutomaticCanvasSize = Enum.AutomaticSize.Y
+    f.CanvasSize = UDim2.new(0, 0, 0, 0)
     f.Parent = parent
+
+    local pad = Instance.new("UIPadding")
+    pad.PaddingTop = UDim.new(0, 2)
+    pad.PaddingBottom = UDim.new(0, 2)
+    pad.PaddingLeft = UDim.new(0, 2)
+    pad.PaddingRight = UDim.new(0, 2)
+    pad.Parent = f
+
     return f
 end
 
