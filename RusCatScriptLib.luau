@@ -33,6 +33,38 @@ function Lib.corner(obj, radius)
     return c
 end
 
+-- Перетаскивание окна за шапку
+function Lib.makeDraggable(win, dragBar)
+    local dragging = false
+    local dragStart, startPos
+
+    dragBar.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            dragStart = input.Position
+            startPos = win.Position
+
+            input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then
+                    dragging = false
+                end
+            end)
+        end
+    end)
+
+    UserInputService.InputChanged:Connect(function(input)
+        if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement
+        or input.UserInputType == Enum.UserInputType.Touch) then
+            local delta = input.Position - dragStart
+            win.Position = UDim2.new(
+                startPos.X.Scale, startPos.X.Offset + delta.X,
+                startPos.Y.Scale, startPos.Y.Offset + delta.Y
+            )
+        end
+    end)
+end
+
 function Lib.makeWindow(parent, size, pos, title, subtitle)
     local win = Instance.new("Frame")
     win.Size = size
@@ -45,15 +77,16 @@ function Lib.makeWindow(parent, size, pos, title, subtitle)
     win.Parent = parent
 
     local top = Instance.new("Frame")
-    top.Size = UDim2.new(1, 0, 0, 32)
+    top.Size = UDim2.new(1, 0, 0, 28)
     top.BackgroundColor3 = Lib.PAL.top
     top.BorderSizePixel = 0
+    top.Active = true
     Lib.corner(top, 8)
     top.Parent = win
 
     local t = Instance.new("TextLabel")
-    t.Size = UDim2.new(1, -36, 0, 16)
-    t.Position = UDim2.new(0, 10, 0, 3)
+    t.Size = UDim2.new(1, -36, 1, 0)
+    t.Position = UDim2.new(0, 10, 0, 0)
     t.BackgroundTransparency = 1
     t.Text = title or "RusCatScript"
     t.TextColor3 = Lib.PAL.text
@@ -62,17 +95,22 @@ function Lib.makeWindow(parent, size, pos, title, subtitle)
     t.TextXAlignment = Enum.TextXAlignment.Left
     t.Parent = top
 
+    -- Перетаскивание за шапку
+    Lib.makeDraggable(win, top)
+
+    -- Подпись внизу слева
     if subtitle then
         local sub = Instance.new("TextLabel")
-        sub.Size = UDim2.new(1, -36, 0, 10)
-        sub.Position = UDim2.new(0, 10, 0, 18)
+        sub.Name = "LibSubtitle"
+        sub.Size = UDim2.new(1, -12, 0, 12)
+        sub.Position = UDim2.new(0, 6, 1, -14)
         sub.BackgroundTransparency = 1
         sub.Text = subtitle
         sub.TextColor3 = Lib.PAL.textDim
         sub.Font = Enum.Font.Gotham
-        sub.TextSize = 7
+        sub.TextSize = 8
         sub.TextXAlignment = Enum.TextXAlignment.Left
-        sub.Parent = top
+        sub.Parent = win
     end
 
     return win, top
@@ -81,8 +119,8 @@ end
 function Lib.makeTabsFrame(parent, pos, size)
     local f = Instance.new("Frame")
     f.Name = "TabsFrame"
-    f.Size = size or UDim2.new(0, 84, 1, -38)
-    f.Position = pos or UDim2.new(0, 4, 0, 36)
+    f.Size = size or UDim2.new(0, 84, 1, -46)
+    f.Position = pos or UDim2.new(0, 4, 0, 32)
     f.BackgroundColor3 = Color3.fromRGB(20, 22, 30)
     f.BorderSizePixel = 0
     f.ClipsDescendants = true
@@ -98,8 +136,8 @@ end
 function Lib.makeContentFrame(parent, pos, size)
     local f = Instance.new("Frame")
     f.Name = "ContentFrame"
-    f.Size = size or UDim2.new(1, -94, 1, -38)
-    f.Position = pos or UDim2.new(0, 92, 0, 36)
+    f.Size = size or UDim2.new(1, -94, 1, -46)
+    f.Position = pos or UDim2.new(0, 92, 0, 32)
     f.BackgroundTransparency = 1
     f.Parent = parent
     return f
