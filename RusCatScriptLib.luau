@@ -1,6 +1,7 @@
 -- RusCatScriptLib.luau
--- Библиотека для GUI, сгенерированного через RusCatScript Editor 1.1 Beta
--- Версия: 1.1
+-- Переделанная библиотека для RusCatScript Editor 1.1 Beta
+-- Версия: 1.2
+-- Исправлено: IsMobile, позиционирование окна, обратная совместимость.
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -8,9 +9,10 @@ local CoreGui = game:GetService("CoreGui")
 local UserInputService = game:GetService("UserInputService")
 
 local LP = Players.LocalPlayer
+local IsMobile = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
 
 local Lib = {}
-Lib._version = "1.1"
+Lib._version = "1.2"
 Lib._name = "RusCatScriptLib"
 
 -- ================= ПАЛИТРА GUI =================
@@ -25,7 +27,7 @@ Lib.PAL = {
     red     = Color3.fromRGB(170, 55, 65)
 }
 
--- ================= УТИЛИТЫ ДЛЯ GUI =================
+-- ================= УТИЛИТЫ =================
 function Lib.corner(obj, radius)
     local c = Instance.new("UICorner")
     c.CornerRadius = UDim.new(0, radius or 6)
@@ -33,7 +35,6 @@ function Lib.corner(obj, radius)
     return c
 end
 
--- Перетаскивание окна за шапку
 function Lib.makeDraggable(win, dragBar)
     local dragging = false
     local dragStart, startPos
@@ -65,16 +66,25 @@ function Lib.makeDraggable(win, dragBar)
     end)
 end
 
+-- ================= ОКНО =================
 function Lib.makeWindow(parent, size, pos, title, subtitle)
     local win = Instance.new("Frame")
-    win.Size = size
-    win.Position = pos or UDim2.new()
+    win.Size = size or UDim2.new(0, 400, 0, 200)
     win.BackgroundColor3 = Lib.PAL.bg
     win.BorderSizePixel = 0
     win.Active = true
     win.ClipsDescendants = true
     Lib.corner(win, 8)
     win.Parent = parent
+
+    -- Позиция с учётом телефона
+    if pos then
+        win.Position = pos
+    elseif IsMobile then
+        win.Position = UDim2.new(0, 10, 0, 60)
+    else
+        win.Position = UDim2.new(0.5, -200, 0.5, -100)
+    end
 
     local top = Instance.new("Frame")
     top.Size = UDim2.new(1, 0, 0, 28)
@@ -95,10 +105,8 @@ function Lib.makeWindow(parent, size, pos, title, subtitle)
     t.TextXAlignment = Enum.TextXAlignment.Left
     t.Parent = top
 
-    -- Перетаскивание за шапку
     Lib.makeDraggable(win, top)
 
-    -- Подпись внизу слева
     if subtitle then
         local sub = Instance.new("TextLabel")
         sub.Name = "LibSubtitle"
@@ -116,7 +124,7 @@ function Lib.makeWindow(parent, size, pos, title, subtitle)
     return win, top
 end
 
--- Прокручиваемый фрейм вкладок слева
+-- ================= ВКЛАДКИ =================
 function Lib.makeTabsFrame(parent, pos, size)
     local f = Instance.new("ScrollingFrame")
     f.Name = "TabsFrame"
@@ -147,7 +155,7 @@ function Lib.makeTabsFrame(parent, pos, size)
     return f
 end
 
--- Прокручиваемый фрейм кнопок справа
+-- ================= КОНТЕНТ =================
 function Lib.makeContentFrame(parent, pos, size)
     local f = Instance.new("ScrollingFrame")
     f.Name = "ContentFrame"
@@ -172,6 +180,7 @@ function Lib.makeContentFrame(parent, pos, size)
     return f
 end
 
+-- ================= КНОПКИ =================
 function Lib.makeButton(parent, text, size, pos, bg, textColor)
     local b = Instance.new("TextButton")
     b.Size = size
